@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Editing Startup</title>
+    <style>
+        body{
+            font-family: Arial;
+            text-align:center;
+            background:#111;
+            color:white;
+        }
+        canvas{
+            margin-top:20px;
+            border:2px solid white;
+        }
+        button{
+            padding:10px 15px;
+            margin:5px;
+            border:none;
+            background:#ff4b2b;
+            color:white;
+            cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h1>My Editing Startup 🚀</h1>
+
+<input type="file" id="upload">
+
+<br>
+
+<button onclick="grayscale()">Grayscale</button>
+<button onclick="download()">Download</button>
+
+<br>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const upload = document.getElementById("upload");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let img = new Image();
+
+upload.addEventListener("change", e=>{
+    const file = e.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = function(event){
+        img.onload = ()=>{
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img,0,0);
+        }
+        img.src = event.target.result;
+    }
+    reader.readAsDataURL(file);
+});
+
+function grayscale(){
+    let imageData = ctx.getImageData(0,0,canvas.width,canvas.height);
+    let data = imageData.data;
+
+    for(let i=0;i<data.length;i+=4){
+        let avg = (data[i]+data[i+1]+data[i+2])/3;
+        data[i]=avg;
+        data[i+1]=avg;
+        data[i+2]=avg;
+    }
+
+    ctx.putImageData(imageData,0,0);
+}
+
+function download(){
+    const link = document.createElement("a");
+    link.download = "edited.png";
+    link.href = canvas.toDataURL();
+    link.click();
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Editing Startup</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:linear-gradient(135deg,#1f1f1f,#000);
+    color:white;
+    text-align:center;
+}
+header{
+    padding:15px;
+    font-size:26px;
+    font-weight:bold;
+    background:#ff4b2b;
+}
+.container{
+    padding:20px;
+}
+canvas{
+    margin-top:20px;
+    border-radius:10px;
+    box-shadow:0 0 20px rgba(255,255,255,0.2);
+}
+button{
+    padding:10px 16px;
+    margin:6px;
+    border:none;
+    border-radius:8px;
+    background:#ff4b2b;
+    color:white;
+    cursor:pointer;
+}
+button:hover{
+    background:#ff784f;
+}
+input{
+    padding:8px;
+    margin:10px;
+    border-radius:6px;
+    border:none;
+}
+</style>
+</head>
+
+<body>
+
+<header>🚀 My Editing Startup</header>
+
+<div class="container">
+
+<input type="file" id="upload"><br>
+
+<!-- FILTERS -->
+<button onclick="applyFilter('grayscale(1)')">B&W</button>
+<button onclick="applyFilter('sepia(1)')">Vintage</button>
+<button onclick="applyFilter('contrast(150%)')">Contrast</button>
+<button onclick="applyFilter('blur(2px)')">Blur</button>
+
+<br>
+
+<label>Brightness</label>
+<input type="range" id="brightness" min="50" max="150" value="100">
+
+<br>
+
+<input type="text" id="textInput" placeholder="Enter text">
+<button onclick="addText()">Add Text</button>
+
+<br>
+
+<!-- STICKERS -->
+<button onclick="addSticker('🌕')">🌕</button>
+<button onclick="addSticker('🥰')">🥰</button>
+<button onclick="addSticker('❤️')">❤️</button>
+<button onclick="addSticker('😎')">😎</button>
+
+<br>
+
+<button onclick="resetImage()">Reset</button>
+<button onclick="download()">Download</button>
+
+<br>
+
+<canvas id="canvas"></canvas>
+
+</div>
+
+<script>
+const upload = document.getElementById("upload");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const brightnessSlider = document.getElementById("brightness");
+
+let img = new Image();
+let original;
+
+upload.addEventListener("change", e=>{
+    const file = e.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = function(event){
+        img.onload = ()=>{
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img,0,0);
+            original = ctx.getImageData(0,0,canvas.width,canvas.height);
+        }
+        img.src = event.target.result;
+    }
+    reader.readAsDataURL(file);
+});
+
+function applyFilter(filter){
+    ctx.filter = filter;
+    ctx.drawImage(img,0,0);
+    ctx.filter = "none";
+}
+
+brightnessSlider.addEventListener("input", function(){
+    ctx.filter = `brightness(${this.value}%)`;
+    ctx.drawImage(img,0,0);
+    ctx.filter="none";
+});
+
+function addText(){
+    const text = document.getElementById("textInput").value;
+    ctx.font="40px Arial";
+    ctx.fillStyle="white";
+    ctx.fillText(text,50,80);
+}
+
+function addSticker(emoji){
+    ctx.font="60px Arial";
+    ctx.fillText(emoji,100,120);
+}
+
+function resetImage(){
+    ctx.putImageData(original,0,0);
+}
+
+function download(){
+    const link=document.createElement("a");
+    link.download="edited.png";
+    link.href=canvas.toDataURL();
+    link.click();
+}
+</script>
+
+</body>
+</html>
+<h2>🎬 Video Editor</h2>
+
+<input type="file" id="videoUpload" accept="video/*"><br><br>
+
+<video id="videoPlayer" width="500" controls></video><br>
+
+<button onclick="downloadVideo()">Download Video</button>
+
+<script>
+const videoUpload = document.getElementById("videoUpload");
+const videoPlayer = document.getElementById("videoPlayer");
+
+videoUpload.addEventListener("change", function(e){
+    const file = e.target.files[0];
+
+    if(!file){
+        alert("Please select a video first");
+        return;
+    }
+
+    const url = URL.createObjectURL(file);
+    videoPlayer.src = url;
+    videoPlayer.load();
+    videoPlayer.play();
+});
+</script>
+
+<HTML>
+    <h3>✂️ Trim Video</h3>
+Start (seconds): <input type="number" id="startTime" value="0" min="0">
+End (seconds): <input type="number" id="endTime" value="5" min="1">
+<button onclick="playTrim()">Play Trim</button>
+
+<h3>📝 Text on Video</h3>
+<input type="text" id="videoText" placeholder="Text on video">
+<button onclick="showVideoText()">Show Text</button>
+
+<h3>🎵 Add Music</h3>
+<input type="file" id="musicUpload" accept="audio/*">
+
+<br><br>
+<button onclick="exportVideo()">Export Edited Video</button>
+
+<div id="overlayText" 
+     style="position:absolute; top:100px; left:50%; transform:translateX(-50%);
+     color:white; font-size:40px; display:none; pointer-events:none;">
+</div>
+</HTML>
+
+<script>
+let music = new Audio();
+
+function playTrim(){
+    const start = parseFloat(document.getElementById("startTime").value);
+    const end = parseFloat(document.getElementById("endTime").value);
+
+    videoPlayer.currentTime = start;
+    videoPlayer.play();
+
+    const interval = setInterval(()=>{
+        if(videoPlayer.currentTime >= end){
+            videoPlayer.pause();
+            clearInterval(interval);
+        }
+    },200);
+}
+
+function showVideoText(){
+    const text = document.getElementById("videoText").value;
+    const overlay = document.getElementById("overlayText");
+    overlay.innerText = text;
+    overlay.style.display = "block";
+
+    videoPlayer.play();
+}
+
+document.getElementById("musicUpload").addEventListener("change", e=>{
+    const file = e.target.files[0];
+    music.src = URL.createObjectURL(file);
+    music.play();
+});
+
+function exportVideo(){
+    const stream = videoPlayer.captureStream();
+    const recorder = new MediaRecorder(stream);
+
+    let chunks = [];
+    recorder.ondataavailable = e => chunks.push(e.data);
+
+    recorder.onstop = ()=>{
+        const blob = new Blob(chunks, {type:"video/webm"});
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "edited-video.webm";
+        a.click();
+    };
+
+    recorder.start();
+    videoPlayer.play();
+
+    setTimeout(()=>{
+        recorder.stop();
+    },5000); // records 5 seconds
+}
+</script>

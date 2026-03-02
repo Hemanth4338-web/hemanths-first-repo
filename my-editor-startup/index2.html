@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Editing Startup</title>
+    <style>
+        body{
+            font-family: Arial;
+            text-align:center;
+            background:#111;
+            color:white;
+        }
+        canvas{
+            margin-top:20px;
+            border:2px solid white;
+        }
+        button{
+            padding:10px 15px;
+            margin:5px;
+            border:none;
+            background:#ff4b2b;
+            color:white;
+            cursor:pointer;
+        }
+        input{
+            margin:10px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>My Editing Startup 🚀</h1>
+
+<input type="file" id="upload"><br>
+
+<button onclick="grayscale()">Grayscale</button>
+<button onclick="resetImage()">Reset</button>
+<button onclick="download()">Download</button>
+
+<br>
+
+<label>Brightness:</label>
+<input type="range" id="brightness" min="0" max="200" value="100">
+
+<br>
+
+<input type="text" id="textInput" placeholder="Enter text">
+<button onclick="addText()">Add Text</button>
+
+<br>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const upload = document.getElementById("upload");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const brightnessSlider = document.getElementById("brightness");
+
+let img = new Image();
+let originalImageData;
+
+upload.addEventListener("change", e=>{
+    const file = e.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = function(event){
+        img.onload = ()=>{
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img,0,0);
+            originalImageData = ctx.getImageData(0,0,canvas.width,canvas.height);
+        }
+        img.src = event.target.result;
+    }
+    reader.readAsDataURL(file);
+});
+
+function grayscale(){
+    let imageData = ctx.getImageData(0,0,canvas.width,canvas.height);
+    let data = imageData.data;
+
+    for(let i=0;i<data.length;i+=4){
+        let avg = (data[i]+data[i+1]+data[i+2])/3;
+        data[i]=avg;
+        data[i+1]=avg;
+        data[i+2]=avg;
+    }
+
+    ctx.putImageData(imageData,0,0);
+}
+
+brightnessSlider.addEventListener("input", function(){
+    ctx.putImageData(originalImageData,0,0);
+    ctx.filter = `brightness(${this.value}%)`;
+    ctx.drawImage(img,0,0);
+    ctx.filter = "none";
+});
+
+function addText(){
+    const text = document.getElementById("textInput").value;
+    ctx.font = "40px Arial";
+    ctx.fillStyle = "white";
+    ctx.fillText(text, 50, 50);
+}
+
+function resetImage(){
+    ctx.putImageData(originalImageData,0,0);
+}
+
+function download(){
+    const link = document.createElement("a");
+    link.download = "edited.png";
+    link.href = canvas.toDataURL();
+    link.click();
+}
+</script>
+
+</body>
+</html>
